@@ -54,18 +54,25 @@
     });
   });
 
-  /* A poster loads the Drive player in place; the button under it stays as the fallback link. */
-  document.querySelectorAll('.pf-poster[data-drive]').forEach(function (poster) {
+  /* A poster swaps in a native player; the button under it stays as the Drive link. */
+  document.querySelectorAll('.pf-poster[data-video]').forEach(function (poster) {
     poster.addEventListener('click', function () {
-      var frame = document.createElement('iframe');
-      frame.src = 'https://drive.google.com/file/d/' + poster.getAttribute('data-drive') + '/preview';
-      frame.title = poster.getAttribute('data-title') || '';
-      frame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
-      frame.setAttribute('allowfullscreen', '');
+      var shape = poster.getAttribute('data-shape') === 'landscape' ? 'is-landscape' : 'is-portrait';
+      var video = document.createElement('video');
+      video.src = poster.getAttribute('data-video');
+      if (poster.getAttribute('data-poster')) video.setAttribute('poster', poster.getAttribute('data-poster'));
+      video.controls = true;
+      video.setAttribute('controls', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('preload', 'metadata');
+      video.setAttribute('autoplay', '');
+      video.setAttribute('title', poster.getAttribute('data-title') || '');
       var box = document.createElement('div');
-      box.className = 'pf-embed';
-      box.appendChild(frame);
+      box.className = 'pf-embed ' + shape;
+      box.appendChild(video);
       poster.replaceWith(box);
+      var attempt = video.play();
+      if (attempt && attempt.catch) { attempt.catch(function () {}); }
     });
   });
 
